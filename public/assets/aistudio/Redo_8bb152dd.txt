@@ -1,0 +1,309 @@
+Feature Development: Multi-Profile Management for My GPT Archive
+
+I want to introduce a new major feature to My GPT Archive: Multi-Profile Management.
+
+The goal is to allow users to manage multiple completely independent archive workspaces within one installation of My GPT Archive.
+
+For example:
+
+- Work
+- Personal
+- Creative
+- Research
+
+These are only examples. Users must be able to create and name their own profiles without being restricted to predefined categories.
+
+1. IMPORTANT: Inspect the Existing Application First
+
+Before making any changes:
+
+1. Inspect the current project architecture.
+2. Identify how conversations, messages, attachments, projects, folders, tags, favorites, settings and import history are stored.
+3. Identify the current SQLite database structure and database initialization process.
+4. Inspect the existing Export, Import and Restore implementations.
+5. Determine how the application handles local file paths and attachments.
+6. Identify how the application manages its server port and multiple browser sessions.
+
+Do not assume the existing architecture.
+
+Provide a short implementation plan before modifying the application.
+
+2. Multi-Profile Management
+
+Add a Profile Manager to My GPT Archive.
+
+Users should be able to:
+
+- Create a new profile.
+- Give each profile a custom name.
+- Rename profiles.
+- Switch between profiles.
+- Delete profiles after an explicit confirmation.
+- View basic profile information, such as conversation count and storage size.
+
+Each profile must have its own independent data storage.
+
+Example structure:
+
+My GPT Archive/
+
+- profiles/
+  - profile-id-1/
+    - archive.sqlite
+    - attachments/
+    - profile-settings.json
+  - profile-id-2/
+    - archive.sqlite
+    - attachments/
+    - profile-settings.json
+  - profile-id-3/
+    - archive.sqlite
+    - attachments/
+    - profile-settings.json
+- application-settings.json
+
+This is an example, not a mandatory directory structure. Adapt it to the existing application architecture.
+
+Each profile must have a permanent unique ID that does not change when the user renames it.
+
+3. Complete Data Isolation
+
+Each profile must independently manage:
+
+- Conversations
+- Messages
+- Conversation metadata
+- Projects
+- Folders
+- Tags
+- Favorites
+- Archived conversations
+- Attachments and uploaded files
+- Import history
+- Profile-specific settings
+
+Searching, filtering, editing, deleting, archiving and organizing conversations must only affect the currently selected profile.
+
+There must be no accidental data sharing between profiles.
+
+Do not use profile names as database identifiers.
+
+4. Multiple Profiles Open Simultaneously
+
+Users should be able to open different profiles in separate browser tabs or windows.
+
+For example:
+
+- Browser tab 1: Work
+- Browser tab 2: Personal
+- Browser tab 3: Creative
+
+Switching the active profile in one tab must NOT unexpectedly change the active profile in another tab.
+
+The application must correctly identify which profile each browser session is accessing.
+
+Do not require users to install multiple copies of My GPT Archive.
+
+Do not require multiple manually configured server ports just to use multiple profiles.
+
+If the existing architecture makes simultaneous sessions difficult, explain the limitation and propose a safe solution before implementation.
+
+5. Profile Export
+
+Each profile must support independent exporting.
+
+Provide two export options:
+
+A. Full Profile Backup
+
+Export the complete selected profile, including:
+
+- SQLite database
+- Complete conversation and message content
+- Projects and folders
+- Tags and favorites
+- Attachments
+- Profile-specific settings
+- Required metadata and manifest
+
+The backup should be packaged as a ZIP file.
+
+Example:
+
+MyGPTArchive_Work_Backup.zip
+
+The ZIP should contain a manifest describing:
+
+- Backup format version
+- Application version
+- Profile ID
+- Profile name
+- Export timestamp
+- Included data and attachments
+- Integrity information where practical
+
+B. Selected Conversations Export
+
+Allow users to select specific conversations and export them independently.
+
+Preserve available conversation metadata and message relationships.
+
+Do not accidentally include unrelated profile data.
+
+6. Profile Restore
+
+Restore must accept valid My GPT Archive Profile Backup ZIP files.
+
+Before restoring:
+
+1. Validate the ZIP structure.
+2. Read and validate the manifest.
+3. Check the backup format version.
+4. Verify that the database and required files are present.
+5. Check data integrity before committing the restore.
+
+Provide two restore options:
+
+A. Restore as a New Profile
+
+Create a separate new profile from the backup.
+
+This must never overwrite an existing profile.
+
+If the original profile name already exists, allow the user to choose a different name.
+
+B. Restore into an Existing Profile
+
+Restore the backup into a selected existing profile.
+
+Before proceeding:
+
+- Display a clear warning.
+- Explain which existing data may be replaced.
+- Automatically create a backup of the destination profile.
+- Require explicit user confirmation.
+
+If restoration fails, the original destination profile must remain intact.
+
+7. Keep Import and Restore Separate
+
+These are two different operations and must remain separate in the UI and implementation.
+
+Import
+
+Import external conversation exports from platforms such as:
+
+- ChatGPT
+- Gemini
+- Claude
+- Other supported formats
+
+Import adds conversations to the currently selected profile.
+
+It must preserve existing conversations and avoid accidental duplicates.
+
+Restore
+
+Restore is exclusively for My GPT Archive backup ZIP files.
+
+It restores an entire profile, including its database, organization structure, attachments and settings.
+
+Do not treat an external ChatGPT export ZIP as a My GPT Archive backup.
+
+Do not confuse ordinary conversation imports with profile restoration.
+
+8. Profile Management Interface
+
+Add a clean, minimal Profile Manager.
+
+The current profile should be clearly visible in the application interface.
+
+Suggested layout:
+
+My GPT Archive
+[Current Profile: Work ▼]
+
+Profile dropdown:
+
+- Work
+- Personal
+- Creative
+- + Create New Profile
+- Manage Profiles
+
+The Manage Profiles page should allow users to:
+
+- Rename profiles.
+- View storage information.
+- Export backups.
+- Restore backups.
+- Delete profiles.
+
+Keep the existing My GPT Archive interface and navigation style.
+
+Do not redesign unrelated parts of the application.
+
+9. Data Safety and Migration
+
+This is extremely important.
+
+The current version already contains existing user data.
+
+Requirements:
+
+- Preserve the existing default archive.
+- Migrate existing data into an initial default profile without losing conversations or messages.
+- Preserve all existing conversation IDs and message relationships whenever possible.
+- Preserve attachments and their references.
+- Do not silently create an empty profile and abandon the existing database.
+- Do not delete or overwrite the original database during migration.
+- Create a complete backup before migration.
+- Ensure migration can be safely retried.
+- If migration fails, allow the application to continue using the original database.
+
+Do not assume that conversation counts alone prove migration success.
+
+Verify actual message records and message content.
+
+10. Performance and Technical Requirements
+
+- Keep the application local-first.
+- Do not introduce mandatory cloud storage.
+- Do not require an external API.
+- Avoid loading every profile's entire database into memory.
+- Load only the currently selected profile's data.
+- Ensure database connections are correctly isolated.
+- Prevent concurrent operations from corrupting databases.
+- Use safe file paths and validate imported ZIP contents against path traversal attacks.
+- Handle duplicate profile IDs and malformed backup files safely.
+
+11. Testing Requirements
+
+Before declaring the feature complete, test:
+
+1. Creating multiple profiles.
+2. Renaming profiles without losing data.
+3. Switching between profiles.
+4. Opening different profiles in separate browser tabs.
+5. Verifying that conversations cannot leak between profiles.
+6. Searching and filtering within the correct profile.
+7. Exporting each profile independently.
+8. Restoring a backup as a new profile.
+9. Restoring into an existing profile with automatic pre-restore backup.
+10. Importing external conversation exports into the selected profile.
+11. Preserving attachments.
+12. Handling corrupted or incomplete backup ZIP files.
+13. Restarting the application and verifying that all profiles remain accessible.
+14. Verifying actual message counts and message content after migration and restoration.
+
+12. Development Rules
+
+- Work with the existing application rather than rebuilding it from scratch.
+- Preserve all existing features.
+- Do not replace working components unnecessarily.
+- Do not use mock data or placeholder functionality.
+- Do not claim a feature is complete if only its UI has been implemented.
+- Keep the original database safe.
+- Do not silently change the existing import/export format without backward compatibility.
+
+First inspect the existing project and report the implementation plan. Then implement the feature in manageable stages, preserving existing functionality and data throughout the process.

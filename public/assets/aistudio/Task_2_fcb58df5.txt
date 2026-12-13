@@ -1,0 +1,416 @@
+# Project: My GPT Archive
+
+## 1. Project Overview
+
+Build a fully functional, private, personal AI Conversation Archive application called **My GPT Archive**.
+
+This is a personal data management application for importing, organizing, browsing, searching, merging, editing, and exporting AI chatbot conversation histories.
+
+This is NOT:
+- A chatbot application.
+- A social networking platform.
+- A generic note-taking application.
+- A simple ChatGPT conversation viewer.
+- A static UI prototype or mockup.
+
+The application must have working functionality, persistent data storage, and real import/export operations.
+
+The primary purpose is to help one user manage a large personal archive of AI conversations, including long-running creative projects, character development, worldbuilding, research, and discussions.
+
+The application should be designed for private personal use, not as a multi-user SaaS product.
+
+## 2. Core Requirements
+
+### A. AI Conversation Import
+
+Support importing:
+
+- ChatGPT official export ZIP files.
+- JSON conversation files.
+- TXT files.
+- Markdown files.
+- Other AI conversation export formats where practical.
+
+For ChatGPT exports:
+
+- Parse the conversations JSON structure.
+- Preserve conversation titles.
+- Preserve message authors and roles.
+- Preserve timestamps.
+- Preserve message IDs and source identifiers where available.
+- Preserve conversation IDs.
+- Preserve message ordering.
+- Handle edited messages and branching message trees.
+- Handle attachments and references to uploaded files.
+- Preserve original raw data for future reprocessing.
+
+Do not simply flatten the entire JSON into plain text.
+
+Imported conversations must be stored persistently.
+
+Importing the same file twice should not silently create duplicate conversations. Provide duplicate detection and let the user decide how to handle duplicates.
+
+### B. AI Conversation Archive
+
+Create a dedicated archive for imported AI chatbot conversations.
+
+The archive must support:
+
+- Viewing complete conversations.
+- Browsing conversation history.
+- Searching conversation titles.
+- Searching message contents.
+- Filtering by date, source, project, folder, and tags.
+- Sorting by creation date and last updated date.
+- Favoriting conversations.
+- Archiving conversations.
+- Restoring archived conversations.
+- Moving deleted conversations to Trash.
+- Restoring items from Trash.
+- Permanently deleting selected items with confirmation.
+
+The archive must distinguish between imported external AI conversations and conversations created inside the application, if internal conversations are supported.
+
+Imported external AI conversations must be treated as read-only source records by default.
+
+The user may create editable copies, notes, annotations, or revised versions without destroying the original imported content.
+
+### C. Conversation Reader
+
+Create a comfortable, full-width conversation reading interface.
+
+Requirements:
+
+- Clearly distinguish user messages and AI responses.
+- Preserve chronological ordering.
+- Display timestamps where available.
+- Support long conversations.
+- Support code blocks and Markdown formatting.
+- Display attachment references.
+- Allow copying individual messages.
+- Allow copying entire conversations.
+- Allow selecting multiple messages.
+- Allow searching within the currently opened conversation.
+
+The reader should be comfortable for conversations containing thousands of messages.
+
+### D. Conversation Merging
+
+This is a particularly important feature.
+
+Users frequently split long AI conversations into multiple separate chats because of context-window limitations.
+
+Example:
+
+- Florence (1)
+- Florence (2)
+- Florence (3)
+- Florence (4)
+- Florence (5)
+
+The user must be able to select these conversations and combine them into one continuous reading experience.
+
+Provide:
+
+1. Virtual Merge:
+   - Create a merged conversation collection without modifying original conversations.
+   - Display all selected conversations as one continuous conversation.
+   - Preserve the original source conversation ID for every message.
+   - Preserve original timestamps and message IDs.
+   - Allow manual ordering of source conversations.
+   - Allow adding or removing conversations from the merged collection.
+
+2. Merge Management:
+   - Give merged collections their own titles.
+   - Allow renaming.
+   - Allow reordering.
+   - Allow undoing or dissolving a merge.
+   - Never delete or overwrite the original conversations.
+
+3. Export:
+   - Allow exporting a merged conversation as one continuous document.
+   - Include source conversation information where appropriate.
+
+Do not automatically remove repeated messages. Do not silently discard content.
+
+### E. Projects, Folders and Tags
+
+Provide a flexible organization system.
+
+Users can:
+
+- Create, rename, and delete projects.
+- Create folders and nested folders.
+- Move conversations between folders.
+- Assign conversations to projects.
+- Add multiple tags to conversations.
+- Filter conversations using tags.
+- Favorite important projects and folders.
+
+The organization system must not require users to decide categories before importing conversations.
+
+Allow users to import first and organize later.
+
+### F. Notes and Annotations
+
+Users can:
+
+- Create standalone notes.
+- Attach notes to conversations.
+- Attach notes to individual messages.
+- Edit notes.
+- Search notes.
+- Organize notes using projects, folders, and tags.
+
+Notes must remain separate from original imported messages.
+
+### G. Editing and Version History
+
+Provide an editing system for user-created content and editable copies of imported content.
+
+Requirements:
+
+- Preserve original imported messages.
+- Save edited versions separately.
+- Record modification timestamps.
+- Allow viewing previous versions.
+- Allow restoring previous versions.
+- Clearly distinguish original content from user-edited content.
+
+Never silently overwrite original imported conversation data.
+
+### H. Import and Export
+
+Provide flexible import and export functions.
+
+Export formats:
+
+- JSON
+- TXT
+- Markdown
+- CSV where appropriate
+- ZIP backup archives
+
+Export scopes:
+
+- One conversation.
+- One merged conversation.
+- Multiple selected conversations.
+- One folder.
+- One project.
+- The entire archive.
+
+Provide a Notion-compatible export option.
+
+For Notion-compatible exports:
+- Export conversations as Markdown files.
+- Export attachments into organized folders.
+- Preserve conversation titles and timestamps.
+- Preserve project and folder organization where possible.
+- Include source references and metadata.
+- Package the result into a ZIP file suitable for importing into Notion.
+
+Also provide full archive backup and restoration.
+
+Exported data should be usable outside this application.
+
+### I. Search
+
+Implement real full-text search.
+
+Search across:
+
+- Conversation titles.
+- User messages.
+- AI messages.
+- Notes.
+- Tags.
+
+Provide search filters:
+
+- Project.
+- Folder.
+- Date range.
+- Source chatbot.
+- Favorite status.
+- Archived status.
+
+Search results should show relevant excerpts and allow opening the exact conversation.
+
+### J. AI Conversation Knowledge Library
+
+Provide a dedicated knowledge organization layer based on the imported conversation archive.
+
+This layer is NOT a replacement for the original conversations.
+
+Its purpose is to help users discover, organize, and understand information contained in their AI conversation histories.
+
+Potential functions:
+
+- Create summaries of selected conversations.
+- Extract character information.
+- Extract worldbuilding information.
+- Extract research notes.
+- Identify recurring topics.
+- Organize extracted information into knowledge pages.
+- Link knowledge pages to their original conversations and messages.
+- Search extracted knowledge.
+- Compare information from multiple conversations.
+
+Every extracted fact, summary, or knowledge entry must be traceable to its original source conversation and, where possible, its original message.
+
+Clearly distinguish:
+
+- Original source content.
+- User-written notes.
+- AI-generated summaries.
+- AI-generated suggestions.
+- Unverified interpretations.
+
+AI processing must be optional.
+
+Do not require a paid API key or built-in cloud AI service for the basic archive functions.
+
+If AI features require an external model, let users configure their own API provider and credentials.
+
+Never send archived conversations to an external AI service without explicit user permission.
+
+### K. Desktop Access and Launch
+
+The application is intended for personal use on Windows.
+
+Provide:
+
+- A simple startup method.
+- A desktop shortcut or launcher.
+- Automatic browser opening when the local application starts.
+- A clear way to stop the application.
+- Persistent storage between sessions.
+
+The user should eventually be able to double-click an application shortcut and open My GPT Archive without manually typing commands.
+
+## 3. Interface and User Experience
+
+Design a clean, minimal, distraction-free interface.
+
+Suggested layout:
+
+- Left sidebar: navigation, projects, folders, favorites, archive, trash.
+- Main area: conversation list or conversation reader.
+- Top bar: global search, import, export, settings.
+- Optional secondary sidebar: conversation details, tags, notes, and source information.
+
+The sidebar must be collapsible.
+
+The conversation reader should have sufficient width for long messages and research discussions.
+
+Design principles:
+
+- Minimal visual clutter.
+- Comfortable typography.
+- Dark mode and light mode.
+- Responsive layout.
+- Keyboard accessibility.
+- Clear buttons and meaningful feedback.
+- Avoid unnecessary animations.
+- Avoid Discord-style interfaces.
+- Avoid excessive nested menus.
+
+The interface must be functional, not merely decorative.
+
+## 4. Data Architecture and Privacy
+
+This is a personal archive containing potentially sensitive private conversations.
+
+Prefer a local-first architecture.
+
+Preferred technology, if compatible with the builder:
+
+- Python
+- Flask
+- SQLite
+- HTML
+- CSS
+- JavaScript
+
+If the platform requires a different technology stack, explain the trade-offs and provide a complete implementation that can be exported and run locally.
+
+Requirements:
+
+- No mandatory subscription.
+- No mandatory cloud storage.
+- No mandatory external API.
+- No mandatory account registration.
+- No automatic upload of private archive contents.
+- Persistent local data storage.
+- Backup and restore functionality.
+- Clear error handling.
+- Protection against accidental data loss.
+
+Do not use temporary browser state as the only storage mechanism.
+
+Do not claim that data is stored locally if it is actually stored on a remote server.
+
+Clearly document where all data and attachments are stored.
+
+## 5. Development and Quality Requirements
+
+Build the actual application, not just a visual prototype.
+
+Every visible button must have a working action.
+
+Do not use mock data as a substitute for real imported data.
+
+Do not simulate successful imports, exports, searches, or database operations.
+
+Implement and test the following workflows:
+
+1. Import a real ChatGPT export ZIP.
+2. Open an imported conversation.
+3. Search for a phrase inside a message.
+4. Create a project and folder.
+5. Move a conversation into a folder.
+6. Favorite and archive a conversation.
+7. Restore a conversation from Trash.
+8. Merge five conversations into one virtual conversation.
+9. Dissolve the merged conversation without losing the originals.
+10. Export a conversation as JSON and Markdown.
+11. Export a complete project.
+12. Restart the application and verify that all data remains available.
+13. Back up and restore the archive.
+
+If a feature is not implemented, label it clearly as unfinished instead of displaying a fake working button.
+
+Use modular, maintainable code.
+
+Provide setup instructions, dependency lists, database initialization, and a clear startup procedure.
+
+## 6. Development Workflow
+
+Before implementation:
+
+1. Review the entire specification.
+2. Identify technical limitations of the chosen platform.
+3. Propose a suitable architecture.
+4. Explain any features that cannot be implemented as requested.
+5. Identify potential data-loss risks.
+
+Then implement the application in functional stages.
+
+Prioritize:
+
+1. Persistent database and data model.
+2. Real conversation import.
+3. Conversation reader.
+4. Search.
+5. Conversation merging.
+6. Organization and management.
+7. Import/export and backup.
+8. Knowledge library.
+9. Desktop launcher.
+
+Do not stop after generating the initial interface.
+
+The final deliverable must include the complete source code and instructions for running the application.
+
+**Final objective: Build a reliable, usable, private AI conversation archive that can manage thousands of messages and preserve the user's original conversation history.**

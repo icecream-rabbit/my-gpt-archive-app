@@ -1,0 +1,39 @@
+
+name: Archive Previous Version
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Save previous version
+        env:
+          BEFORE: ${{ github.event.before }}
+          CURRENT: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "First push. Nothing to archive."
+            exit 0
+          fi
+
+          SHORT_SHA="${BEFORE:0:7}"
+          TIMESTAMP=$(date -u +'%Y%m%d-%H%M%S')
+          BRANCH="archive/${TIMESTAMP}-${SHORT_SHA}"
+
+          git init repo
+          cd repo
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch origin "$BEFORE"
+          git branch "$BRANCH" FETCH_HEAD
+          git push origin "$BRANCH"
+
+          echo "Archived previous version: $BRANCH"

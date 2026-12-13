@@ -1,0 +1,8 @@
+{
+  "name": "My GPT Archive--actual app",
+  "description": "Private, local-first AI conversation archive for importing, reading, searching, merging, organizing, annotating, and exporting chatbot histories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,171 @@
+Please redesign the existing My GPT Archive Conversation Reader.
+
+The current conversation reader displays imported conversations like a document or HTML article. I do not want this to be the only reading experience.
+
+I want users to be able to choose their preferred conversation display format.
+
+IMPORTANT:
+- Modify the existing application.
+- Preserve existing import functionality, database records, and other working features.
+- Do not create a separate application.
+- Display modes must change presentation only, not modify the underlying conversation data.
+
+## 1. Add a Display Mode Selector
+
+Add a visible display mode selector at the top of the Conversation Reader.
+
+Provide three modes:
+
+1. Chat App Mode
+2. Document Mode
+3. Compact Mode
+
+Chat App Mode should be the default mode for new users.
+
+## 2. Chat App Mode (Default)
+
+This should resemble a modern messaging application.
+
+Message alignment:
+- User messages must appear on the RIGHT side.
+- Assistant messages must appear on the LEFT side.
+
+Design requirements:
+- Use distinct message bubbles for User and Assistant.
+- Give messages appropriate spacing and readable widths.
+- Display role labels or avatars where appropriate.
+- Display timestamps when available.
+- Support long messages and automatic text wrapping.
+- Preserve Markdown formatting, headings, lists, links, tables, and code blocks.
+- Display images and attachments correctly.
+- Keep message order and timestamps accurate.
+- Handle very long conversations without making the interface sluggish.
+
+The design should be clean, comfortable to read, and visually similar to a modern chat application.
+
+## 3. Document Mode
+
+Preserve a document-style reading layout.
+
+Requirements:
+- Use a continuous reading layout.
+- Distinguish User and Assistant messages clearly.
+- Preserve formatting and timestamps.
+- Make long-form reading comfortable.
+
+## 4. Compact Mode
+
+Provide a space-efficient conversation layout.
+
+Requirements:
+- Reduce excessive spacing between messages.
+- Keep User and Assistant messages distinguishable.
+- Make it easy to scan long conversations.
+- Preserve all message content.
+
+## 5. User Preferences
+
+- Remember the user's preferred default display mode.
+- Allow a global default display preference in Settings.
+- Allow individual conversations to use a different display mode.
+- Switching display modes must not change or duplicate conversation records.
+- Switching modes must not affect message editing, deletion, or other conversation management features.
+
+## 6. Compatibility
+
+All three display modes must support:
+- Message editing.
+- Message deletion.
+- Message selection.
+- Notes and annotations.
+- Search result navigation.
+- Attachments and images.
+- Long conversations.
+
+If message editing or deletion is not currently implemented, do not pretend that these functions work. Clearly identify the missing functionality.
+
+## 7. Final Testing
+
+Please test all three display modes with:
+- Short conversations.
+- Very long conversations.
+- Conversations containing code blocks.
+- Conversations containing images and attachments.
+- Conversations with Markdown formatting.
+
+Verify that User messages always appear on the right and Assistant messages always appear on the left in Chat App Mode.
+
+Do not replace the existing application with a static visual mockup. Implement the actual working interface and preserve the existing data.
+
+---------------------------------------------
+
+Please improve the existing Edit Mode in My GPT Archive.
+
+The application already has an Edit Mode, but currently it requires users to create a copy of a conversation before editing it.
+
+I want users to choose between two editing strategies.
+
+## 1. Add an Editing Strategy Selection
+
+When users choose to edit a conversation, show two options:
+
+**Option A: Edit Original**
+- Edit the existing conversation directly.
+- Do not create a duplicate conversation.
+- Allow editing individual User and Assistant messages.
+- Allow deleting individual messages.
+- Preserve conversation metadata and message ordering.
+- Maintain version history so users can review or restore previous versions.
+
+**Option B: Edit a Copy**
+- Create an independent copy of the selected conversation.
+- Preserve the original conversation unchanged.
+- Allow editing and deleting messages in the copied conversation.
+- Give the copy its own title and metadata.
+- Maintain a reference to the original conversation.
+- Allow the user to rename the copy.
+
+## 2. Editing Confirmation
+
+Before editing, clearly explain the difference:
+
+- Edit Original: Changes the existing conversation.
+- Edit a Copy: Creates a separate editable duplicate while keeping the original unchanged.
+
+Do not force users to create a copy every time.
+
+## 3. Version History
+
+For Edit Original:
+- Save previous versions before changes are committed.
+- Allow users to view previous versions.
+- Allow users to restore a previous version.
+- Do not silently overwrite version history.
+
+For Edit a Copy:
+- Keep the original conversation unchanged.
+- Track the relationship between the original and its copy.
+
+## 4. Data Integrity
+
+- Never accidentally modify the original when editing a copy.
+- Never accidentally create duplicate conversations when choosing Edit Original.
+- Preserve message IDs and conversation relationships where appropriate.
+- Ensure message edits and deletions are actually saved to the database.
+- Avoid losing attachments, timestamps, and other metadata.
+- Add appropriate confirmation for destructive actions.
+
+## 5. Compatibility
+
+Ensure both editing strategies work with:
+- ChatGPT imported conversations.
+- Other imported AI conversations.
+- HTML and JSON imports.
+- All available conversation display modes.
+
+IMPORTANT:
+Inspect the existing editing implementation and database schema before making changes.
+
+Reuse the existing Edit Mode where possible. Do not rebuild unrelated parts of the application or replace working features with mockups.
+
+Implement and test both editing strategies with actual database operations.

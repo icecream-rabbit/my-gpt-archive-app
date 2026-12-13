@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-serif: "Source Serif 4", Georgia, serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  html, body, #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-serif-prose {
+    font-family: var(--font-serif);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.28);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.48);
+}
+
+/* Markdown prose inside reader */
+.archive-prose {
+  font-size: 0.96875rem;
+  line-height: 1.68;
+  word-break: break-word;
+}
+
+.archive-prose p {
+  margin-top: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.archive-prose p:first-child {
+  margin-top: 0;
+}
+
+.archive-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.archive-prose h1, .archive-prose h2, .archive-prose h3, .archive-prose h4 {
+  font-weight: 600;
+  margin-top: 1.15rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.35;
+}
+
+.archive-prose h1 { font-size: 1.3rem; }
+.archive-prose h2 { font-size: 1.15rem; }
+.archive-prose h3 { font-size: 1.02rem; }
+
+.archive-prose ul, .archive-prose ol {
+  margin-top: 0.45rem;
+  margin-bottom: 0.55rem;
+  padding-left: 1.4rem;
+}
+
+.archive-prose ul { list-style-type: disc; }
+.archive-prose ol { list-style-type: decimal; }
+
+.archive-prose li {
+  margin-top: 0.2rem;
+  margin-bottom: 0.2rem;
+}
+
+.archive-prose blockquote {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(113, 113, 122, 0.22);
+  background: rgba(113, 113, 122, 0.05);
+}
+
+.archive-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.25rem;
+  background: rgba(113, 113, 122, 0.12);
+}
+
+.archive-prose pre {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  border: 1px solid rgba(113, 113, 122, 0.22);
+  background: #18181b;
+  color: #f4f4f5;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+.archive-prose pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.archive-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.archive-prose th, .archive-prose td {
+  border: 1px solid rgba(113, 113, 122, 0.25);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.archive-prose th {
+  font-weight: 600;
+  background: rgba(113, 113, 122, 0.08);
+}
+
+.archive-prose a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.dark .archive-prose a {
+  color: #60a5fa;
+}
+
+.archive-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Compact mode tighter typography */
+.archive-prose-compact {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.archive-prose-compact p {
+  margin-top: 0.3rem;
+  margin-bottom: 0.3rem;
+}
+
+.archive-prose-compact h1,
+.archive-prose-compact h2,
+.archive-prose-compact h3,
+.archive-prose-compact h4 {
+  margin-top: 0.65rem;
+  margin-bottom: 0.25rem;
+}
+
+.archive-prose-compact pre {
+  margin: 0.45rem 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.archive-prose-compact ul,
+.archive-prose-compact ol,
+.archive-prose-compact blockquote,
+.archive-prose-compact table {
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
