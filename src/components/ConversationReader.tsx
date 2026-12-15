@@ -798,14 +798,30 @@ export const ConversationReader: React.FC<ConversationReaderProps> = ({
                     autoFocus
                     value={editingTitle}
                     onChange={(e) => setEditingTitle(e.target.value)}
-                    onBlur={handleSaveTitle}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') setEditingTitle(null);
+                    }}
+                    aria-label="Conversation title"
                     className="px-2 py-0.5 text-sm font-semibold rounded border border-blue-500 bg-white dark:bg-zinc-900 w-full max-w-md outline-none"
                   />
+                  <button
+                    type="submit"
+                    className="px-2 py-1 text-xs rounded bg-blue-600 text-white hover:bg-blue-700"
+                  >
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingTitle(null)}
+                    className="px-2 py-1 text-xs rounded border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    Cancel
+                  </button>
                 </form>
               ) : (
                 <div className="flex items-center gap-2 min-w-0">
                   <h1 className="text-sm font-semibold truncate">{title}</h1>
-                  {mode === 'conversation' && (editModeActive || conversation!.is_external === 0) && (
+                  {mode === 'conversation' && (
                     <button
                       type="button"
                       onClick={() => setEditingTitle(title)}
