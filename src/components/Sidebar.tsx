@@ -139,8 +139,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800/70'
     }`;
 
-  const renderFolderTree = (parentId: string | null, depth = 0): React.ReactNode => {
-    const children = folders.filter((f) => (f.parent_id || null) === parentId);
+  const renderFolderTree = (parentId: string | null, depth = 0, pinnedRoot?: boolean): React.ReactNode => {
+    const children = folders.filter(
+      (f) =>
+        (f.parent_id || null) === parentId &&
+        (parentId !== null || pinnedRoot === undefined || Boolean(f.is_favorite) === pinnedRoot)
+    );
     if (children.length === 0) return null;
 
     return children.map((folder) => {
@@ -402,7 +406,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <p className="px-2.5 text-xs text-zinc-400 dark:text-zinc-500">No projects yet</p>
           ) : (
             <div className="space-y-0.5">
-              {projects.map((proj) => {
+              {[
+                { label: 'Pinned Projects', items: projects.filter((proj) => Boolean(proj.is_favorite)) },
+                { label: 'Other Projects', items: projects.filter((proj) => !proj.is_favorite) },
+              ].filter((group) => group.items.length > 0).map((group) => (
+                <div key={group.label} className="space-y-0.5">
+                  <div className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 border-t border-zinc-200/80 dark:border-zinc-800/80">
+                    {group.label}
+                  </div>
+                  <div className="space-y-0.5">
+                    {group.items.map((proj) => {
                 if (editingItem?.kind === 'project' && editingItem.id === proj.id) {
                   return (
                     <form key={proj.id} onSubmit={handleRenameSubmit} className="px-2 py-1">
@@ -473,6 +486,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
                 );
               })}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -519,7 +535,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {folders.length === 0 ? (
             <p className="px-2.5 text-xs text-zinc-400 dark:text-zinc-500">No folders yet</p>
           ) : (
-            <div className="space-y-0.5">{renderFolderTree(null, 0)}</div>
+            <div className="space-y-0.5">
+              <div className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 border-t border-zinc-200/80 dark:border-zinc-800/80">
+                Pinned Folders
+              </div>
+              {renderFolderTree(null, 0, true) || (
+                <p className="px-2.5 py-1 text-xs text-zinc-400 dark:text-zinc-500">No pinned folders</p>
+              )}
+              <div className="px-2 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 border-t border-zinc-200/80 dark:border-zinc-800/80">
+                Other Folders
+              </div>
+              {renderFolderTree(null, 0, false) || (
+                <p className="px-2.5 py-1 text-xs text-zinc-400 dark:text-zinc-500">No other folders</p>
+              )}
+            </div>
           )}
         </div>
 
