@@ -236,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             </div>
             <div className="flex items-center gap-0.5 shrink-0">
-              <div className="hidden group-hover:flex items-center gap-0.5">
+              <div className="flex items-center gap-0.5">
                 <button
                   type="button"
                   title="New Subfolder"
@@ -593,7 +593,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span className="flex items-center gap-2 truncate"><TagItemIcon className="w-3.5 h-3.5 shrink-0" style={{ color: t.color || '#A855F7' }} /><span className="truncate">#{t.name}</span></span>
                       <span className="text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500">{t.usage_count ?? 0}</span>
                     </button>
-                    <button type="button" title="Customise tag appearance" aria-label={`Customise ${t.name} appearance`} onClick={() => setAppearanceItem({ kind: 'tag', id: t.id, name: t.name, icon: t.icon || 'Tag', color: t.color || '#A855F7' })} className="hidden group-hover:block p-1 rounded hover:bg-zinc-300/70 dark:hover:bg-zinc-700 text-zinc-500"><Palette className="w-3 h-3" /></button>
+                    <button type="button" title="Customise tag appearance" aria-label={`Customise ${t.name} appearance`} onClick={() => setAppearanceItem({ kind: 'tag', id: t.id, name: t.name, icon: t.icon || 'Tag', color: t.color || '#A855F7' })} className="block p-1 rounded hover:bg-zinc-300/70 dark:hover:bg-zinc-700 text-zinc-500"><Palette className="w-3 h-3" /></button>
                   </div>
                 );
               })}
