@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import * as LucideIcons from 'lucide-react';
 import {
   Archive,
   Bookmark,
@@ -32,6 +33,21 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { ArchiveStats, Folder, Project, Tag } from '../types/archive';
+
+type SidebarIconComponent = React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+
+const allLucideIcons = Object.entries(LucideIcons)
+  .filter(([name, component]) =>
+    /^[A-Z]/.test(name) &&
+    name !== 'Icon' &&
+    (typeof component === 'function' || (typeof component === 'object' && component !== null))
+  )
+  .map(([name, component]) => ({ name, Icon: component as SidebarIconComponent }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+const getSidebarIcon = (name: string | null | undefined, fallback: SidebarIconComponent) =>
+  allLucideIcons.find((item) => item.name === name)?.Icon || fallback;
+
 
 export type NavSection =
   | 'all'
@@ -105,6 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     projectId: string | null;
   } | null>(null);
   const [newFolderName, setNewFolderName] = useState('');
+  const [iconSearch, setIconSearch] = useState('');
   const [appearanceItem, setAppearanceItem] = useState<{
     kind: 'project' | 'folder' | 'tag';
     id: string;
@@ -156,16 +173,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setEditingItem(null);
   };
 
-  const iconOptions = [
-    { name: 'Layers', Icon: Layers }, { name: 'Folder', Icon: FolderIcon },
-    { name: 'Tag', Icon: TagIcon }, { name: 'BookOpen', Icon: BookOpen },
-    { name: 'Archive', Icon: Archive }, { name: 'Bookmark', Icon: Bookmark },
-    { name: 'Star', Icon: Star }, { name: 'Heart', Icon: Heart },
-    { name: 'Zap', Icon: Zap }, { name: 'Globe', Icon: Globe },
-    { name: 'Code', Icon: Code }, { name: 'FlaskConical', Icon: FlaskConical },
-    { name: 'Lightbulb', Icon: Lightbulb }, { name: 'Compass', Icon: Compass },
-    { name: 'Sparkles', Icon: Sparkles }, { name: 'Camera', Icon: Camera },
-  ];
+  const iconOptions = allLucideIcons;
+  const filteredIconOptions = iconOptions.filter(({ name }) => name.toLowerCase().includes(iconSearch.trim().toLowerCase()));
   const colourOptions = ['#2563EB', '#0D9488', '#16A34A', '#65A30D', '#CA8A04', '#EA580C', '#DC2626', '#DB2777', '#9333EA', '#64748B'];
   const navButtonClass = (isActive: boolean) =>
     `w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap ${
@@ -229,7 +238,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className="flex items-center gap-1.5 min-w-0 flex-1 text-left"
               >
                 {(() => {
-                  const FolderItemIcon = iconOptions.find((item) => item.name === folder.icon)?.Icon || FolderIcon;
+                  const FolderItemIcon = getSidebarIcon(folder.icon, FolderIcon);
                   return <FolderItemIcon className="w-3.5 h-3.5 shrink-0" style={{ color: folder.color || '#64748B' }} />;
                 })()}
                 <span className="truncate">{folder.name}</span>
@@ -479,7 +488,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       className="flex items-center gap-2 min-w-0 flex-1 text-left"
                     >
                       {(() => {
-                        const ProjectItemIcon = iconOptions.find((item) => item.name === proj.icon)?.Icon || Layers;
+                        const ProjectItemIcon = getSidebarIcon(proj.icon, Layers);
                         return <ProjectItemIcon className="w-3.5 h-3.5 shrink-0" style={{ color: proj.color || '#2563EB' }} />;
                       })()}
                       <span className="truncate">{proj.name}</span>
@@ -586,7 +595,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="px-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Tags</div>
             <div className="space-y-0.5">
               {tags.map((t) => {
-                const TagItemIcon = iconOptions.find((item) => item.name === t.icon)?.Icon || TagIcon;
+                const TagItemIcon = getSidebarIcon(t.icon, TagIcon);
                 return (
                   <div key={t.id} className="group flex items-center gap-1">
                     <button type="button" onClick={() => onSelectNav('tag', t.id)} className={`min-w-0 flex-1 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${activeNav === 'tag' && activeTagId === t.id ? 'bg-blue-600/10 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 font-medium' : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800/70'}`}>
@@ -636,7 +645,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setAppearanceItem(null); }}>
           <section role="dialog" aria-modal="true" aria-label="Customise sidebar appearance" className="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xl p-4 space-y-4">
             <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Customise appearance</h3><p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{appearanceItem.name}</p></div><button type="button" onClick={() => setAppearanceItem(null)} className="text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200" aria-label="Close">×</button></div>
-            <div><p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-2">Icon</p><div className="grid grid-cols-8 gap-1.5">{iconOptions.map(({ name, Icon }) => <button key={name} type="button" title={name} aria-label={name} onClick={() => setAppearanceItem((item) => item ? { ...item, icon: name } : item)} className={`p-2 rounded-md border ${appearanceItem.icon === name ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40' : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}><Icon className="w-4 h-4 mx-auto" style={{ color: appearanceItem.color }} /></button>)}</div></div>
+            <div><p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-2">Icon</p><input type="search" value={iconSearch} onChange={(e) => setIconSearch(e.target.value)} placeholder="Search Lucide icons..." aria-label="Search icons" className="mb-2 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2.5 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-blue-500" /><div className="max-h-56 overflow-y-auto pr-1"><div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">{filteredIconOptions.map(({ name, Icon }) => <button key={name} type="button" title={name} aria-label={name} onClick={() => setAppearanceItem((item) => item ? { ...item, icon: name } : item)} className={`p-2 rounded-md border ${appearanceItem.icon === name ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40' : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}><Icon className="w-4 h-4 mx-auto" style={{ color: appearanceItem.color }} /></button>)}</div>{filteredIconOptions.length === 0 && <p className="py-4 text-center text-xs text-zinc-500">No matching icons.</p>}</div></div>
             <div><p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-2">Colour</p><div className="flex flex-wrap items-center gap-2 mb-2">{colourOptions.map((colour) => <button key={colour} type="button" title={colour} aria-label={`Colour ${colour}`} onClick={() => setAppearanceItem((item) => item ? { ...item, color: colour } : item)} className={`w-6 h-6 rounded-full border-2 ${appearanceItem.color.toUpperCase() === colour.toUpperCase() ? 'border-zinc-900 dark:border-white scale-110' : 'border-white dark:border-zinc-800'}`} style={{ backgroundColor: colour }} />)}<input type="color" aria-label="Custom colour" value={appearanceItem.color} onChange={(e) => setAppearanceItem((item) => item ? { ...item, color: e.target.value } : item)} className="w-8 h-8 p-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-transparent cursor-pointer" /></div><div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: appearanceItem.color }} />{appearanceItem.color}</div></div>
             <div className="flex justify-between gap-2 pt-1"><button type="button" onClick={() => setAppearanceItem((item) => item ? { ...item, icon: item.kind === 'project' ? 'Layers' : item.kind === 'folder' ? 'Folder' : 'Tag', color: item.kind === 'project' ? '#2563EB' : item.kind === 'folder' ? '#64748B' : '#A855F7' } : item)} className="px-3 py-2 text-xs rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset defaults</button><div className="flex gap-2"><button type="button" onClick={() => setAppearanceItem(null)} className="px-3 py-2 text-xs rounded-md text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button><button type="button" onClick={async () => { const item = appearanceItem; await onUpdateAppearance(item.kind, item.id, { icon: item.icon, color: item.color }); setAppearanceItem(null); }} className="px-3 py-2 text-xs rounded-md bg-blue-600 text-white hover:bg-blue-700">Save</button></div></div>
           </section>
