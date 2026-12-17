@@ -44,6 +44,7 @@ export interface Project {
   name: string;
   description: string;
   color: string;
+  icon?: string;
   is_favorite: number;
   created_at: number;
   updated_at: number;
@@ -55,6 +56,8 @@ export interface Folder {
   name: string;
   project_id: string | null;
   parent_id: string | null;
+  color?: string;
+  icon?: string;
   is_favorite: number;
   created_at: number;
   updated_at: number;
@@ -64,6 +67,8 @@ export interface Folder {
 export interface Tag {
   id: string;
   name: string;
+  color?: string;
+  icon?: string;
   created_at: number;
   usage_count?: number;
 }

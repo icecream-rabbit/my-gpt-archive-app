@@ -114,6 +114,7 @@ function initSchema(db: DatabaseSync): void {
       name TEXT NOT NULL,
       description TEXT NOT NULL DEFAULT '',
       color TEXT NOT NULL DEFAULT '#2563EB',
+      icon TEXT NOT NULL DEFAULT 'Layers',
       is_favorite INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
@@ -124,6 +125,8 @@ function initSchema(db: DatabaseSync): void {
       name TEXT NOT NULL,
       project_id TEXT REFERENCES projects(id) ON DELETE SET NULL,
       parent_id TEXT REFERENCES folders(id) ON DELETE CASCADE,
+      color TEXT NOT NULL DEFAULT '#64748B',
+      icon TEXT NOT NULL DEFAULT 'Folder',
       is_favorite INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
@@ -132,6 +135,8 @@ function initSchema(db: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS tags (
       id TEXT PRIMARY KEY,
       name TEXT NOT NULL UNIQUE,
+      color TEXT NOT NULL DEFAULT '#A855F7',
+      icon TEXT NOT NULL DEFAULT 'Tag',
       created_at INTEGER NOT NULL
     );
 

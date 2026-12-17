@@ -959,7 +959,7 @@ export interface MigrationRunResult {
   verifiedQuickCheck: boolean;
 }
 
-export const LATEST_SCHEMA_VERSION = 5;
+export const LATEST_SCHEMA_VERSION = 6;
 
 export const ARCHIVE_MIGRATIONS: SchemaMigration[] = [
   {
@@ -1115,6 +1115,23 @@ export const ARCHIVE_MIGRATIONS: SchemaMigration[] = [
         CREATE INDEX IF NOT EXISTS idx_ordering_snapshots_batch
           ON ordering_repair_snapshots(batch_id, created_at DESC);
       `);
+    },
+  },
+  {
+    version: 6,
+    name: 'sidebar_item_appearance_customisation',
+    up: (db) => {
+      const addColumnIfMissing = (table: string, column: string, definition: string) => {
+        const columns = new Set(
+          (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).map((c) => c.name)
+        );
+        if (!columns.has(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+      };
+      addColumnIfMissing('projects', 'icon', "TEXT NOT NULL DEFAULT 'Layers'");
+      addColumnIfMissing('folders', 'color', "TEXT NOT NULL DEFAULT '#64748B'");
+      addColumnIfMissing('folders', 'icon', "TEXT NOT NULL DEFAULT 'Folder'");
+      addColumnIfMissing('tags', 'color', "TEXT NOT NULL DEFAULT '#A855F7'");
+      addColumnIfMissing('tags', 'icon', "TEXT NOT NULL DEFAULT 'Tag'");
     },
   },
 ];

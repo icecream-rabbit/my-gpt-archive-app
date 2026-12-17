@@ -732,6 +732,12 @@ export default function App() {
             if (activeFolderId === id) handleSelectNav('all');
             else await refreshAll();
           }}
+          onUpdateAppearance={async (kind, id, patch) => {
+            if (kind === 'project') await api.updateProject(id, patch);
+            else if (kind === 'folder') await api.updateFolder(id, patch);
+            else await api.updateTag(id, patch);
+            await refreshAll();
+          }}
         />
 
         {/* Active Main Panel */}

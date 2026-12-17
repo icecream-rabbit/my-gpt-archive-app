@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 import {
   Archive,
+  Bookmark,
   BookOpen,
+  Camera,
+  Code,
+  Compass,
+  FlaskConical,
+  Globe,
+  Heart,
+  Lightbulb,
+  Palette,
+  Sparkles,
+  Zap,
   Bot,
   ChevronDown,
   ChevronRight,
@@ -58,6 +69,11 @@ interface SidebarProps {
   onRenameFolder: (id: string, name: string) => Promise<void>;
   onToggleFavoriteFolder: (f: Folder) => Promise<void>;
   onDeleteFolder: (id: string) => Promise<void>;
+  onUpdateAppearance: (
+    kind: 'project' | 'folder' | 'tag',
+    id: string,
+    patch: { icon: string; color: string }
+  ) => Promise<void>;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -79,6 +95,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onRenameFolder,
   onToggleFavoriteFolder,
   onDeleteFolder,
+  onUpdateAppearance,
 }) => {
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
   const [newProjectOpen, setNewProjectOpen] = useState(false);
@@ -88,6 +105,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     projectId: string | null;
   } | null>(null);
   const [newFolderName, setNewFolderName] = useState('');
+  const [appearanceItem, setAppearanceItem] = useState<{
+    kind: 'project' | 'folder' | 'tag';
+    id: string;
+    name: string;
+    icon: string;
+    color: string;
+  } | null>(null);
   const [editingItem, setEditingItem] = useState<{
     kind: 'project' | 'folder';
     id: string;
@@ -132,6 +156,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setEditingItem(null);
   };
 
+  const iconOptions = [
+    { name: 'Layers', Icon: Layers }, { name: 'Folder', Icon: FolderIcon },
+    { name: 'Tag', Icon: TagIcon }, { name: 'BookOpen', Icon: BookOpen },
+    { name: 'Archive', Icon: Archive }, { name: 'Bookmark', Icon: Bookmark },
+    { name: 'Star', Icon: Star }, { name: 'Heart', Icon: Heart },
+    { name: 'Zap', Icon: Zap }, { name: 'Globe', Icon: Globe },
+    { name: 'Code', Icon: Code }, { name: 'FlaskConical', Icon: FlaskConical },
+    { name: 'Lightbulb', Icon: Lightbulb }, { name: 'Compass', Icon: Compass },
+    { name: 'Sparkles', Icon: Sparkles }, { name: 'Camera', Icon: Camera },
+  ];
+  const colourOptions = ['#2563EB', '#0D9488', '#16A34A', '#65A30D', '#CA8A04', '#EA580C', '#DC2626', '#DB2777', '#9333EA', '#64748B'];
   const navButtonClass = (isActive: boolean) =>
     `w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap ${
       isActive
@@ -193,7 +228,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => onSelectNav('folder', folder.id)}
                 className="flex items-center gap-1.5 min-w-0 flex-1 text-left"
               >
-                <FolderIcon className="w-3.5 h-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                {(() => {
+                  const FolderItemIcon = iconOptions.find((item) => item.name === folder.icon)?.Icon || FolderIcon;
+                  return <FolderItemIcon className="w-3.5 h-3.5 shrink-0" style={{ color: folder.color || '#64748B' }} />;
+                })()}
                 <span className="truncate">{folder.name}</span>
               </button>
             </div>
@@ -218,6 +256,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <Star
                     className={`w-3 h-3 ${folder.is_favorite ? 'fill-amber-500 text-amber-500' : ''}`}
                   />
+                </button>
+                <button
+                  type="button"
+                  title="Customise folder appearance"
+                  onClick={() => setAppearanceItem({ kind: 'folder', id: folder.id, name: folder.name, icon: folder.icon || 'Folder', color: folder.color || '#64748B' })}
+                  className="p-1 rounded hover:bg-zinc-300/70 dark:hover:bg-zinc-700 text-zinc-500"
+                >
+                  <Palette className="w-3 h-3" />
                 </button>
                 <button
                   type="button"
@@ -432,11 +478,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onClick={() => onSelectNav('project', proj.id)}
                       className="flex items-center gap-2 min-w-0 flex-1 text-left"
                     >
-                      <Layers className="w-3.5 h-3.5 shrink-0" style={{ color: proj.color || '#2563EB' }} />
+                      {(() => {
+                        const ProjectItemIcon = iconOptions.find((item) => item.name === proj.icon)?.Icon || Layers;
+                        return <ProjectItemIcon className="w-3.5 h-3.5 shrink-0" style={{ color: proj.color || '#2563EB' }} />;
+                      })()}
                       <span className="truncate">{proj.name}</span>
                     </button>
                     <div className="flex items-center gap-0.5 shrink-0">
                       <div className="hidden group-hover:flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          title="Customise project appearance"
+                          onClick={() => setAppearanceItem({ kind: 'project', id: proj.id, name: proj.name, icon: proj.icon || 'Layers', color: proj.color || '#2563EB' })}
+                          className="p-1 rounded hover:bg-zinc-300/70 dark:hover:bg-zinc-700 text-zinc-500"
+                        >
+                          <Palette className="w-3 h-3" />
+                        </button>
                         <button
                           type="button"
                           title={proj.is_favorite ? 'Unfavorite project' : 'Favorite project'}
@@ -528,22 +585,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="space-y-1">
             <div className="px-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Tags</div>
             <div className="space-y-0.5">
-              {tags.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => onSelectNav('tag', t.id)}
-                  className={navButtonClass(activeNav === 'tag' && activeTagId === t.id)}
-                >
-                  <span className="flex items-center gap-2 truncate">
-                    <TagIcon className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
-                    <span className="truncate">#{t.name}</span>
-                  </span>
-                  <span className="text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500">
-                    {t.usage_count ?? 0}
-                  </span>
-                </button>
-              ))}
+              {tags.map((t) => {
+                const TagItemIcon = iconOptions.find((item) => item.name === t.icon)?.Icon || TagIcon;
+                return (
+                  <div key={t.id} className="group flex items-center gap-1">
+                    <button type="button" onClick={() => onSelectNav('tag', t.id)} className={`min-w-0 flex-1 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${activeNav === 'tag' && activeTagId === t.id ? 'bg-blue-600/10 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 font-medium' : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800/70'}`}>
+                      <span className="flex items-center gap-2 truncate"><TagItemIcon className="w-3.5 h-3.5 shrink-0" style={{ color: t.color || '#A855F7' }} /><span className="truncate">#{t.name}</span></span>
+                      <span className="text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500">{t.usage_count ?? 0}</span>
+                    </button>
+                    <button type="button" title="Customise tag appearance" aria-label={`Customise ${t.name} appearance`} onClick={() => setAppearanceItem({ kind: 'tag', id: t.id, name: t.name, icon: t.icon || 'Tag', color: t.color || '#A855F7' })} className="hidden group-hover:block p-1 rounded hover:bg-zinc-300/70 dark:hover:bg-zinc-700 text-zinc-500"><Palette className="w-3 h-3" /></button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -579,6 +632,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </span>
         </button>
       </div>
+      {appearanceItem && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setAppearanceItem(null); }}>
+          <section role="dialog" aria-modal="true" aria-label="Customise sidebar appearance" className="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xl p-4 space-y-4">
+            <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Customise appearance</h3><p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{appearanceItem.name}</p></div><button type="button" onClick={() => setAppearanceItem(null)} className="text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200" aria-label="Close">×</button></div>
+            <div><p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-2">Icon</p><div className="grid grid-cols-8 gap-1.5">{iconOptions.map(({ name, Icon }) => <button key={name} type="button" title={name} aria-label={name} onClick={() => setAppearanceItem((item) => item ? { ...item, icon: name } : item)} className={`p-2 rounded-md border ${appearanceItem.icon === name ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40' : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}><Icon className="w-4 h-4 mx-auto" style={{ color: appearanceItem.color }} /></button>)}</div></div>
+            <div><p className="text-xs font-medium text-zinc-600 dark:text-zinc-300 mb-2">Colour</p><div className="flex flex-wrap items-center gap-2 mb-2">{colourOptions.map((colour) => <button key={colour} type="button" title={colour} aria-label={`Colour ${colour}`} onClick={() => setAppearanceItem((item) => item ? { ...item, color: colour } : item)} className={`w-6 h-6 rounded-full border-2 ${appearanceItem.color.toUpperCase() === colour.toUpperCase() ? 'border-zinc-900 dark:border-white scale-110' : 'border-white dark:border-zinc-800'}`} style={{ backgroundColor: colour }} />)}<input type="color" aria-label="Custom colour" value={appearanceItem.color} onChange={(e) => setAppearanceItem((item) => item ? { ...item, color: e.target.value } : item)} className="w-8 h-8 p-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-transparent cursor-pointer" /></div><div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"><span className="w-3 h-3 rounded-full" style={{ backgroundColor: appearanceItem.color }} />{appearanceItem.color}</div></div>
+            <div className="flex justify-between gap-2 pt-1"><button type="button" onClick={() => setAppearanceItem((item) => item ? { ...item, icon: item.kind === 'project' ? 'Layers' : item.kind === 'folder' ? 'Folder' : 'Tag', color: item.kind === 'project' ? '#2563EB' : item.kind === 'folder' ? '#64748B' : '#A855F7' } : item)} className="px-3 py-2 text-xs rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset defaults</button><div className="flex gap-2"><button type="button" onClick={() => setAppearanceItem(null)} className="px-3 py-2 text-xs rounded-md text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button><button type="button" onClick={async () => { const item = appearanceItem; await onUpdateAppearance(item.kind, item.id, { icon: item.icon, color: item.color }); setAppearanceItem(null); }} className="px-3 py-2 text-xs rounded-md bg-blue-600 text-white hover:bg-blue-700">Save</button></div></div>
+          </section>
+        </div>
+      )}
     </aside>
   );
 };

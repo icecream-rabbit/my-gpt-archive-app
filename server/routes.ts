@@ -1969,6 +1969,10 @@ export function createApiRouter(onShutdown?: () => void): express.Router {
       updates.push('color = ?');
       args.push(String(req.body.color));
     }
+    if (req.body.icon !== undefined) {
+      updates.push('icon = ?');
+      args.push(String(req.body.icon));
+    }
     if (req.body.is_favorite !== undefined) {
       updates.push('is_favorite = ?');
       args.push(req.body.is_favorite ? 1 : 0);
@@ -2033,6 +2037,14 @@ export function createApiRouter(onShutdown?: () => void): express.Router {
       updates.push('project_id = ?');
       args.push(req.body.project_id || null);
     }
+    if (req.body.color !== undefined) {
+      updates.push('color = ?');
+      args.push(String(req.body.color));
+    }
+    if (req.body.icon !== undefined) {
+      updates.push('icon = ?');
+      args.push(String(req.body.icon));
+    }
     if (req.body.parent_id !== undefined) {
       if (req.body.parent_id === req.params.id) {
         res.status(400).json({ error: 'A folder cannot be its own parent.' });
@@ -2084,6 +2096,24 @@ export function createApiRouter(onShutdown?: () => void): express.Router {
       )
       .all() as unknown as Tag[];
     res.json({ tags });
+  });
+
+  router.patch('/tags/:id', (req, res) => {
+    const db = getDb();
+    const updates: string[] = [];
+    const args: string[] = [];
+    if (req.body.color !== undefined) {
+      updates.push('color = ?');
+      args.push(String(req.body.color));
+    }
+    if (req.body.icon !== undefined) {
+      updates.push('icon = ?');
+      args.push(String(req.body.icon));
+    }
+    if (updates.length > 0) {
+      db.prepare(`UPDATE tags SET ${updates.join(', ')} WHERE id = ?`).run(...args, req.params.id);
+    }
+    res.json({ ok: true });
   });
 
   router.post('/conversations/:id/tags', (req, res) => {

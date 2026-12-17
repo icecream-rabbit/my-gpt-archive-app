@@ -441,7 +441,7 @@ export const api = {
     }),
   updateProject: (
     id: string,
-    patch: { name?: string; description?: string; color?: string; is_favorite?: boolean }
+    patch: { name?: string; description?: string; color?: string; icon?: string; is_favorite?: boolean }
   ) =>
     requestJson<{ ok: boolean }>(`/api/projects/${id}`, {
       method: 'PATCH',
@@ -462,6 +462,8 @@ export const api = {
       name?: string;
       project_id?: string | null;
       parent_id?: string | null;
+      color?: string;
+      icon?: string;
       is_favorite?: boolean;
     }
   ) =>
@@ -473,6 +475,11 @@ export const api = {
     requestJson<{ ok: boolean }>(`/api/folders/${id}`, { method: 'DELETE' }),
 
   listTags: () => requestJson<{ tags: Tag[] }>('/api/tags'),
+  updateTag: (id: string, patch: { color?: string; icon?: string }) =>
+    requestJson<{ ok: boolean }>(`/api/tags/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
   addConversationTag: (conversationId: string, name: string) =>
     requestJson<{ tag: Tag }>(`/api/conversations/${conversationId}/tags`, {
       method: 'POST',
