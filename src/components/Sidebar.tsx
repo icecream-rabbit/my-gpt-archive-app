@@ -485,7 +485,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span className="truncate">{proj.name}</span>
                     </button>
                     <div className="flex items-center gap-0.5 shrink-0">
-                      <div className="hidden group-hover:flex items-center gap-0.5">
+                      <div className="flex items-center gap-0.5">
                         <button
                           type="button"
                           title="Customise project appearance"
